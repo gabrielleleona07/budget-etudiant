@@ -1,0 +1,150 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <title>Mon budget d'étudiant</title>
+  <style>
+  body {
+    font-family: Arial, sans-serif;
+    background-color: #f2f6fc;
+    max-width: 600px;
+    margin: 20px auto;
+    padding: 10px;
+  }
+
+  h1 {
+    color: #2c5282;
+    text-align: center;
+  }
+
+  h2 {
+    color: #333;
+  }
+
+  input, select {
+    padding: 8px;
+    margin: 4px 0;
+  }
+
+  button {
+    background-color: #b82493;
+    color: rgb(241, 236, 236);
+    border: none;
+    padding: 9px 16px;
+    border-radius: 6px;
+    cursor: pointer;
+  }
+  #fond-barre {
+  background-color: #ddd;
+  border-radius: 10px;
+  height: 25px;
+}
+
+#barre {
+  background-color: #38a169;
+  height: 100%;
+  width: 0%;
+  border-radius: 10px;
+}
+</style>
+</head>
+<body>
+
+  <h1>Mon budget étudiant</h1>
+
+  <h2>Ajouter un revenu</h2>
+  <input type="text" id="nom-revenu" placeholder="Ex : Bourse">
+<input type="number" id="montant-revenu" placeholder="Montant">
+<button onclick="ajouterRevenu()">Ajouter</button>
+<ul id="liste-revenus"></ul>
+<script>
+  let revenus = [];
+
+  function ajouterRevenu() {
+    let nom = document.getElementById("nom-revenu").value;
+    let montant = Number(document.getElementById("montant-revenu").value);
+
+    revenus.push({ nom: nom, montant: montant });
+
+    let liste = document.getElementById("liste-revenus");
+    liste.innerHTML += "<li>" + nom + " : " + montant + " FCFA</li>";
+    calculerSolde();
+    afficherEconomies();
+  }
+</script>
+
+  <h2>Ajouter une dépense</h2>
+  <input type="text" id="nom-depense" placeholder="Ex : Transport">
+  <input type="number" id="montant-depense" placeholder="Montant">
+  <select id="categorie-depense">
+    <option>Nourriture</option>
+    <option>Transport</option>
+    <option>Études</option>
+    <option>Loisirs</option>
+  </select>
+  <button onclick="ajouterDepense()">Ajouter</button>
+  <ul id="liste-depenses"></ul>
+    <script>
+        let depenses = [];
+    
+        function ajouterDepense() {
+        let nom = document.getElementById("nom-depense").value;
+        let montant = Number(document.getElementById("montant-depense").value);
+        let categorie = document.getElementById("categorie-depense").value;
+    
+        depenses.push({ nom: nom, montant: montant, categorie: categorie });
+    
+        let liste = document.getElementById("liste-depenses");
+        liste.innerHTML += "<li>" + nom + " : " + montant + " FCFA (" + categorie + ")</li>";
+        calculerSolde();
+        calculerCategories();
+        afficherEconomies();
+        }
+       
+        function calculerSolde() {
+            let totalRevenus = revenus.reduce((acc, revenu) => acc + revenu.montant, 0);
+            let totalDepenses = depenses.reduce((acc, depense) => acc + depense.montant, 0);
+            let solde = totalRevenus - totalDepenses;
+            document.getElementById("solde").innerText = solde + " FCFA";
+        }
+
+
+        function calculerCategories() {
+            let categories = {};
+            depenses.forEach(depense => {
+                if (!categories[depense.categorie]) {
+                    categories[depense.categorie] = 0;
+                }
+                categories[depense.categorie] += depense.montant;
+            });
+    
+            let listeCategories = document.getElementById("liste-categories");
+            listeCategories.innerHTML = "";
+            for (let categorie in categories) {
+                listeCategories.innerHTML += "<li>" + categorie + " : " + categories[categorie] + " FCFA</li>";
+            }
+        }
+
+        function afficherEconomies() {
+            let totalRevenus = revenus.reduce((acc, revenu) => acc + revenu.montant, 0);
+            let totalDepenses = depenses.reduce((acc, depense) => acc + depense.montant, 0);
+            let economie = totalRevenus - totalDepenses;
+            let pourcentage = totalRevenus > 0 ? (economie / totalRevenus) * 100 : 0;
+
+            document.getElementById("barre").style.width = pourcentage + "%";
+            document.getElementById("texte-economies").innerText = pourcentage.toFixed(2) + " %";
+        }
+    </script>
+        
+  <h2>Mon solde</h2>
+  <p id="solde">0 FCFA</p>
+  <h2>Dépenses par catégorie</h2>
+<ul id="liste-categories"></ul>
+<h2>Mes économies</h2>
+<div id="fond-barre">
+  <div id="barre"></div>
+</div>
+<p id="texte-economies">0 %</p>
+  
+</body>
+</html>
